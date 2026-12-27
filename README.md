@@ -1,6 +1,10 @@
 # 我的房間 · 家具試擺
 
-**[全室漫遊 · 第三人稱](https://rolanthhuang.github.io/my_room/daylight/#third)　·　[第一人稱](https://rolanthhuang.github.io/my_room/daylight/#first)　·　[12 張高畫質圖](https://rolanthhuang.github.io/my_room/daylight/)　·　[原版家具試擺](https://rolanthhuang.github.io/my_room/)**
+**[全室漫遊 · 第三人稱](https://rolanthhuang.github.io/my_room/daylight/#third)　·　[第一人稱](https://rolanthhuang.github.io/my_room/daylight/#first)　·　[15 張高畫質圖](https://rolanthhuang.github.io/my_room/daylight/)　·　[原版家具試擺](https://rolanthhuang.github.io/my_room/)**
+
+**[生活陽台](https://rolanthhuang.github.io/my_room/daylight/#balcony)　·　[三樓窗外](https://rolanthhuang.github.io/my_room/daylight/#outside)　·　[對街與巷口](https://rolanthhuang.github.io/my_room/daylight/#street)**
+
+從落地窗右側走進小陽台，往左繞過曬衣架就能靠近外窗。鏡位 13 到 15 分別從房內、陽台和外窗前看出去。陽台和街景依照片推估，室內尺寸維持原版。
 
 [午後窗光](studio/README.md) 保留已確認的家具比例與位置。按 V 可原地切換人稱，用 WASD 或方向鍵走動，拖曳環視。從第 7 個鏡位可以看到玄關、書桌與衣櫃。原版繼續提供布色與家具試擺功能。
 

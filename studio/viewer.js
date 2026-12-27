@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {makeWalker} from './walker.js';
-import {navigation,headHeight} from './walk.mjs';
+import {navigation,headHeight,floorHeight} from './walk.mjs';
 import {roomOptics} from './optics.js';
 const $=id=>document.getElementById(id);
 const clamp=T.MathUtils.clamp;
 const {shots,still,atlas,groups,barriers}=window.daylight;
-const names={window:'午後窗景',all:'房間全景',linen:'床邊織物',mochi:'兩人座',corner:'轉角單人座',detail:'扶手細節',reverse:'窗邊回望',entry:'玄關衣架',desk:'書桌暖光',storage:'衣櫥與床',media:'電視與木架',threshold:'浴室門廊'};
+const names={window:'午後窗景',all:'房間全景',linen:'床邊織物',mochi:'兩人座',corner:'轉角單人座',detail:'扶手細節',reverse:'窗邊回望',entry:'玄關衣架',desk:'書桌暖光',storage:'衣櫥與床',media:'電視與木架',threshold:'浴室門廊',balcony:'生活陽台',outside:'三樓窗外',street:'對街與巷口'};
 const keys=Object.keys(names),photo=$('photo'),cv=$('view'),held=new Set();
 const nav=navigation(barriers);
 const probes={guest:{value:new T.Vector3(0,0,0)},roomFront:{value:null},roomBack:{value:null},reflectRoom:{value:false}};
@@ -174,7 +174,7 @@ void main(){
  float soft=windowLobe(reflected,rough);
  vec3 ambientSpec=vec3(.87,.926,1.0)*soft*min(2.8,illumination*3.+.21);
  vec3 spec=(F+(1.-F)*fres)*(ambientSpec*(1.-rough*.82)+rad*.24);
- if(reflectRoom&&(metal>.04||rough<.58||type==2)){
+ if(P.z> -3.0&&reflectRoom&&(metal>.04||rough<.58||type==2)){
    vec3 env=roomSample(reflected,rough);
    vec3 glossF=F+(1.-F)*fres;
    float damp=1.-rough*.78;
@@ -200,12 +200,32 @@ void main(){
  if(P.x>-1.845&&P.x< -1.807&&P.z>.956&&P.z<1.494&&P.y>1.296&&P.y<1.864){
    color=diffuse*vec3(.356,.303,.227)+min(spec,vec3(.011));
  }
- if(type==10)color=max(color,base*.083+spec*.73);
- if(type==11)color=base*2.45+spec;
+ if(type==10&&P.z> -3.0)color=max(color,base*.083+spec*.73);
+ if(type==11)color=base*1.68+spec*.48;
  if(type==13)color=mix(color,base*vec3(.31,.27,.211)*(.66+.27*P.y)+spec*.46,.51);
  if(type==12)color=vec3(.016,.019,.021)+ambientSpec*.31;
+ // Fill light for facades, shutters and small parts. The narrow strips in the
+ // window grilles are often fully occluded at every baked corner.
+ if(P.z< -5.){
+    float skySide=.70+.29*n.y+.16*n.z;
+    vec3 fill=vec3(.94,1.,1.09)*max(skySide,.22);
+    vec3 lit=max(rad,fill*.47);
+    float haze=smoothstep(18.,68.,-P.z);
+    color=diffuse*(lit+emission)*vec3(1.02,.995,.962)+min(spec,vec3(.085));
+    if(type==14){
+      float sky=.083+.072*(.5+.5*reflected.y);
+      color=mix(color,vec3(.65,.81,.94)*sky,.64);
+    }
+    color+=vec3(.009,.011,.016)+vec3(.018,.021,.029)*haze;
+    color*=.965+.05*noise(floor(P.xy*71.));
+ }else if(P.z< -2.84){
+    if(type==15)color=mix(color,base*vec3(.57,.665,.69),.48);
+    if(type==16)color=max(color,.83*base+.022);
+    if(type==7||type==4)color=max(color,diffuse*vec3(.32,.48,.50));
+    if(type==17)color*=.874+.192*noise(floor(P.xz*431.));
+ }
  // Approximate the moving visitor's occlusion of window light and nearby diffuse bounce.
- if(guest.z>.5&&P.y<1.75){
+ if(guest.z>.5&&P.y<1.75&&P.z> -4.62){
     vec2 foot=P.xz-guest.xy;
     float reach=max(0.,1.66-P.y);
     vec2 light=vec2(.428,.904);
@@ -227,7 +247,7 @@ const v3=a=>new T.Vector3(...a);
 async function init(){
   renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance',alpha:false});
   renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio,1.5),2));renderer.toneMapping=T.AgXToneMapping;renderer.toneMappingExposure=1.125;
-  scene=new T.Scene();camera=new T.PerspectiveCamera(61,1,.043,28);camera.rotation.order='YXZ';
+  scene=new T.Scene();camera=new T.PerspectiveCamera(61,1,.027,115);camera.rotation.order='YXZ';
   const loader=new T.TextureLoader(),maps={};
   await Promise.all(Object.entries(atlas).map(async([key,url])=>{
     const tex=await loader.loadAsync(url);
@@ -235,8 +255,7 @@ async function init(){
     tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());tex.wrapS=tex.wrapT=T.RepeatWrapping;
     maps[key]={value:tex};
   }));
-  const sky=maps.sky.value;sky.mapping=T.EquirectangularReflectionMapping;
-  scene.background=sky;scene.backgroundIntensity=3.55;scene.backgroundRotation.y=-Math.PI/2;
+  scene.background=new T.Color().setRGB(4.52,6.37,8.28);
   const zipped=Uint8Array.from(atob(window.daylight.gz),c=>c.charCodeAt(0));
   const stream=new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
   const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
@@ -251,12 +270,20 @@ async function init(){
     const geo=new T.BufferGeometry(),n=g.n;
     const p=read(n,3,Int16Array),nor=read(n,3,Int8Array),u=read(n,2,Int16Array),rgb=read(n,3,Uint8Array),faces=read(g.count,1,Uint32Array);
     const points=new Float32Array(p.length),tex=new Float32Array(u.length),lights=new Float32Array(rgb.length);
-    for(let i=0;i<p.length;i++){points[i]=p[i]/8e3;lights[i]=(2**(rgb[i]/38)-1)/8}
+    for(let i=0;i<p.length;i++){points[i]=p[i]/(g.precision||8000);lights[i]=(2**(rgb[i]/38)-1)/8}
     for(let i=0;i<u.length;i++)tex[i]=u[i]/4096;
     // Separate the coincident plaster and aluminium layers by a 1 mm reveal.
-    if(g.name==='陽極鋁框'){
+    if(g.name==='陽極鋁框'&&g.precision>5000){
       for(let i=0;i<points.length;i+=3){
         if(points[i+1]>2.18&&points[i+2]<-2.66)points[i+2]+=.001
+      }
+    }
+    // Allow the 2 mm grout to sit proud of the tile after integer quantization.
+    if(g.name==='陽台磚縫'){
+      for(let i=0;i<points.length;i+=3){
+        if(points[i+1]<-.025)points[i+1]+=.0014;
+        else if(Math.abs(points[i])>1.59&&points[i+2]>-4.526)points[i]-=.0014*Math.sign(points[i]);
+        else if(points[i+2]<-4.53)points[i+2]+=.0012;
       }
     }
     if(g.name==='暖白漆'){
@@ -277,6 +304,10 @@ async function init(){
     if(g.name==='關機螢幕')type=12;
     if(g.name==='玄關烤漆')type=13;
     if(g.metal>.56)type=10;
+    if(g.name.startsWith('映天窗玻璃'))type=14;
+    if(g.name==='舊扇葉')type=15;
+    if(g.name==='陽台磚縫')type=16;
+    if(g.name==='止滑磚')type=17;
     const m=new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,side:T.DoubleSide,uniforms:{
       ...maps,...probes,type:{value:type},base:{value:v3(g.color)},rough:{value:g.rough},metal:{value:g.metal},tiling:{value:g.scale},emission:{value:g.glow}
     }});
@@ -289,8 +320,8 @@ async function init(){
     const corner=new T.Mesh(new T.BoxGeometry(.075,2.64,.065),joinery);
     corner.position.set(2.126*side,1.32,-2.708);scene.add(corner);
   }
-  const glass=new T.Mesh(new T.PlaneGeometry(1.78,2.08),new T.MeshBasicMaterial({color:0xcedce0,opacity:.036,transparent:true,depthWrite:false}));
-  glass.position.set(-.12,1.14,-2.699);scene.add(glass);
+  const glass=new T.Mesh(new T.PlaneGeometry(.84,2.05),new T.MeshBasicMaterial({color:0xcedce0,opacity:.036,transparent:true,depthWrite:false}));
+  glass.position.set(-.57,1.14,-2.699);scene.add(glass);
   renderer.debug.onShaderError=(gl,p,v,f)=>{stats.errors.push(gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f));diagnostic()};
   await renderer.compileAsync(scene,camera);
   optics=roomOptics(renderer,scene,camera,probes);
@@ -309,7 +340,9 @@ function preset(){
 }
 function updateLens(){
   const ar=shots[keys[selected]][4];
-  const f=360/Math.PI*Math.atan(Math.tan(baseFov*Math.PI/360)*Math.max(1,Math.min(1.87,ar/camera.aspect)));
+  const outdoors=['street','balcony','outside'].includes(keys[selected]);
+  const coverage=outdoors&&!walking?Math.max(.80,ar/camera.aspect):Math.max(1,ar/camera.aspect);
+  const f=360/Math.PI*Math.atan(Math.tan(baseFov*Math.PI/360)*Math.min(1.87,coverage));
   camera.fov=third?clamp(61+6*(1.42-camera.aspect),55,76):clamp((walking?Math.max(f,60):f)+frameLens,20,88);
   camera.updateProjectionMatrix()
 }
@@ -337,8 +370,9 @@ function tick(now){
     if(step>1.e-5)avatarYaw+=normalizeAngle(Math.atan2(x-point.x,z-point.z)-avatarYaw)*(1-Math.exp(-dt*15));
     dirty=true;
   }
-  if(walking&&Math.abs(point.y-headHeight)>.0001){
-    point.y+=(headHeight-point.y)*(1-Math.exp(-dt*8));more=true
+  const eyeLevel=headHeight+floorHeight(point.x,point.z);
+  if(walking&&Math.abs(point.y-eyeLevel)>.0001){
+    point.y+=(eyeLevel-point.y)*(1-Math.exp(-dt*8));more=true
   }
   if(dirty||more){
     if(third){
@@ -346,9 +380,12 @@ function tick(now){
       boom=nav.smooth(point,boom,target,dt);
       camera.position.set(boom.x,boom.y,boom.z);
       const reach=boom.reach,k=clamp((reach-.42)/1.48,0,1);
-      const off=(.198*k+.215*(1-k))*clamp(camera.aspect,.49,1),ahead=.18*k+(.33+.45*clamp((reach-.27)/.38,0,1))*(1-k)**2;
+      // Look beyond the shoulders at the balcony, especially with the door behind the visitor.
+      const outdoor=T.MathUtils.smoothstep(-point.z,2.74,3.025);
+      const off=(.198*k+.215*(1-k))*clamp(camera.aspect,.49,1);
+      const ahead=.18*k+(.33+.45*clamp((reach-.27)/.38,0,1))*(1-k)**2+outdoor*k*(1-k)*.85+outdoor*(1-k)*.154;
       camera.lookAt(point.x+off*Math.cos(yaw)-ahead*Math.sin(yaw),
-        1.04+(1-k)*.203+clamp((pitch+.2)*.55,-.29,.44)*k,
+        1.04+(1-k)*.203+clamp((pitch+.2)*.55,-.29,.44)*k+outdoor*(.024+.189*k+clamp(pitch*.45,-.32,.29)),
         point.z-off*Math.sin(yaw)-ahead*Math.cos(yaw));
       if(Math.hypot(boom.x-target.x,boom.z-target.z,boom.y-target.y)>.003)more=true;
       if(walker.pose(point,avatarYaw,normalizeAngle(yaw-avatarYaw),step,dt,step>.0001))more=true;
@@ -397,10 +434,14 @@ new ResizeObserver(resize).observe($('stage'));
 select(1);
 // Shareable entry points. Manual first/third-person switches always retain world position.
 async function fromLink(){
+  if(['#balcony','#outside','#street'].includes(location.hash)){
+    select(keys.indexOf(location.hash.slice(1)));await mode(1);return
+  }
+  if(location.hash==='#photo'){select(keys.indexOf('outside'));mode(0);return}
   if(location.hash!=='#third'&&location.hash!=='#first'){mode(0);return}
   await mode(location.hash==='#third'?2:1);
   if(live){
-    point={x:-.427,y:headHeight,z:1.195};yaw=-.111;avatarYaw=yaw;pitch=-.241;
+    select(1);point={x:-.427,y:headHeight,z:1.195};yaw=-.111;avatarYaw=yaw;pitch=-.241;
     walking=true;boom=null;updateLens();draw()
   }
 }

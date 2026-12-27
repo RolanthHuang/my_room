@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {floorHeight} from './walk.mjs';
 const {sin,cos,PI,max,min}=Math, tau=PI*2;
 const V=(...a)=>new T.Vector3(...a);
 function add(parent,object,x=0,y=0,z=0){parent.add(object);object.position.set(x,y,z);return object}
@@ -141,7 +142,7 @@ export function makeWalker(scene,maps){
   const falloff=contactShadow(root,.78,1.82,.32);
   let stride=0,blend=0;
   function pose(point,heading,spin,distance,dt,active){
-    const x=point.x,z=point.z,base=(x< -1.35&&z>2.57) ? .013 : 0;
+    const x=point.x,z=point.z,base=floorHeight(x,z);
     root.position.set(x,base,z);root.rotation.y=heading;
     contact.position.set(0,.001,0);falloff.position.set(-.36*sin(heading),.001,.36*cos(heading));falloff.rotation.z=-heading;
     stride+=distance/1.02;

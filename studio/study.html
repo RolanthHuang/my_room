@@ -16,7 +16,7 @@ svg{display:block;stroke:currentcolor;fill:none;stroke-width:1.5;stroke-linejoin
 #photo{user-select:none;-webkit-user-drag:none;display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in;touch-action:none}
 #photo.close{cursor:grab}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active,#photo.close:active{cursor:grabbing}
 .control{gap:8px;position:absolute;top:15px;right:15px;z-index:4}.circle{display:grid;place-items:center;width:37px;height:37px;background:rgba(33,33,28,.57);color:white;border:1px solid #ffffff38;backdrop-filter:blur(14px);border-radius:50%;text-decoration:none}.circle:hover{background:#2a3028}
-footer{min-width:0;gap:24px;justify-content:space-between;padding:19px var(--edge) 24px}#current{min-width:145px}#name{font-family:"Songti TC","Noto Serif TC",serif;font-weight:600;font-size:21px;margin:4px 0 0;letter-spacing:.08em}
+footer{min-width:0;gap:24px;justify-content:space-between;padding:19px var(--edge) 24px}#current{min-width:145px}#name{white-space:nowrap;font-family:"Songti TC","Noto Serif TC",serif;font-weight:600;font-size:21px;margin:4px 0 0;letter-spacing:.08em}
 #film{display:flex;gap:clamp(7px,1vw,16px);justify-content:center}
 #film button{height:clamp(48px,5vw,75px);aspect-ratio:1.52;position:relative;border-radius:3px}
 #film button img{width:100%;height:100%;object-fit:cover;border-radius:3px;opacity:.65;transition:opacity .22s}
@@ -55,7 +55,7 @@ body.immersive .control{opacity:.68;transition:opacity .25s}body.immersive .cont
 @media(max-height:515px){#film button{height:34px}.modes button{padding:6px 10px}.modes{padding:2px}}
 @media(pointer:coarse){body.immersive #pad:not([hidden]){display:grid}#hint{display:none}}
 @media(min-width:751px) and (max-width:1540px){
- footer{gap:14px}#current{min-width:112px}.arrows{min-width:100px}#film{gap:.66vw}#film button{height:clamp(38px,calc(4.65vw - 13.5px),58px)}
+ footer{gap:14px}#current{min-width:118px}.arrows{min-width:100px}#film{gap:.66vw}#film button{height:clamp(38px,calc(3.86vw - 14px),58px)}
 }
 @media(max-width:750px){#film{max-width:calc(100% + 8px)}}
 @media(max-width:450px) and (orientation:portrait){
@@ -67,7 +67,7 @@ body.immersive .control{opacity:.68;transition:opacity .25s}body.immersive .cont
 </head>
 <body>
 <header>
-<div class="line"><svg class="mark" viewBox="0 0 32 32"><path d="M4 25V5h20v20zM14 5v20m10-10H4M4 25l9 4h16l-5-4M14 25l7 4"/></svg><h1>午後窗光</h1><div class="en">ROOM TOUR<br>DAYLIGHT 02</div></div>
+<div class="line"><svg class="mark" viewBox="0 0 32 32"><path d="M4 25V5h20v20zM14 5v20m10-10H4M4 25l9 4h16l-5-4M14 25l7 4"/></svg><h1>午後窗光</h1><div class="en">ROOM TOUR<br>DAYLIGHT 03</div></div>
 <div class="modes"><button id="stills" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="m3 18 5-5 3.5 3.5 5-6 4.5 5"/></svg>高畫質</button><button id="live" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24"><path d="m2.8 7 9.2-5 9.2 5v10L12 22l-9.2-5zm0 0L12 12l9.2-5M12 12v10"/></svg>第一人稱</button><button id="third" aria-pressed="false" title="第三人稱 · V"><svg width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="6.6" r="3.7"/><path d="M4 21v-2c0-8 16-8 16 0v2z"/></svg>第三人稱</button></div>
 </header>
 <main id="stage">

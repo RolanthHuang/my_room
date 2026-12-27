@@ -1,4 +1,4 @@
-import {navigation} from './walk.mjs';
+import {navigation,floorHeight} from './walk.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -25,7 +25,7 @@ function check(p,yaw,pitch,dist,aspect,prev){
   probes++;
   return lens
 }
-assert.equal(Object.keys(shots).length,12);
+assert.equal(Object.keys(shots).length,15);
 for(const [name,[[x,,z]]] of Object.entries(shots)){
   const p=nav.stand(x,z);
   assert(nav.clear(p.x,p.z));
@@ -36,7 +36,7 @@ for(const [name,[[x,,z]]] of Object.entries(shots)){
     for(let i=0;i<72;i++)last=check(p,i*Math.PI/36,pitch,2.22,aspect,last)
   }
 }
-for(let x=-1.86;x<=1.86;x+=.15)for(let z=-2.22;z<3.24;z+=.132){
+for(let x=-1.86;x<=1.86;x+=.15)for(let z=-4.24;z<3.24;z+=.132){
   if(!nav.clear(x,z))continue;
   for(let i=0;i<16;i++){
     const p={x,z},a=i*Math.PI/8;
@@ -51,7 +51,19 @@ nav.move(point,0,-6.1);assert(point.z< -2.2);
 nav.move(point,0,6.1);assert(point.z>3.2);
 assert(!nav.clear(.41,0)&&!nav.clear(-1.28,.24)&&!nav.clear(1.5,-1.8));
 assert(!nav.clear(1.55,2.33)&&!nav.clear(-1.99,1.2)&&!nav.clear(1.41,1.2));
+assert.equal(floorHeight(.31,-2.707),.099);
+assert.equal(floorHeight(-.41,-4.21),-.027);
+assert.equal(floorHeight(.27,-2.2),0);
+const visit={x:.325,z:-1.8};
+for(const [dx,dz] of [[0,-1.45],[-.81,0],[0,-.96]]){
+  nav.move(visit,dx,dz);assert(nav.clear(visit.x,visit.z))
+}
+assert(visit.z< -4.19 && visit.x<-.46);
+nav.move(visit,0,-2);assert(visit.z> -4.32);
+nav.move(visit,0,1.05);nav.move(visit,.81,0);nav.move(visit,0,1.45);
+assert(visit.z> -1.82);
+assert(!nav.clear(-.58,-2.72)&&!nav.clear(.5,-4)&&!nav.clear(-1.34,-4));
 assert(minEye>.325);
-const report={passed:true,probes,minHeadDistance:Math.round(minEye*1000)/1000,standOffsetCm:distances,walkedMainAisleBothWays:true};
+const report={passed:true,probes,minHeadDistance:Math.round(minEye*1000)/1000,standOffsetCm:distances,walkedMainAisleBothWays:true,walkedBalconyBothWays:true};
 console.log(report);
 fs.writeFileSync('cache/walk-check.json',JSON.stringify(report,null,2)+'\n');

@@ -139,9 +139,9 @@ def mat(key,hex,rough=.6,metal=0,kind='',sheen=0,scale=1,glow=0):
         link('Base Color',ramp(nt,v,np.array(c)*(1-span),np.array(c)*(1+span)))
         link('Normal',socket(nt,'Bump',Height=noise(world,285),Strength=.21,Distance=.00045).outputs[0])
     if kind=='glass':
-        # Thin glazing: retain Fresnel reflections and transmit the direct sun.
-        fr=socket(nt,'Fresnel',IOR=1.47);tr=socket(nt,'BsdfTransparent',Color=(.96,.986,.99,1))
-        mx=socket(nt,'MixShader',Fac=fr.outputs[0])
+        # Thin glazing: retain slight reflections on both faces and transmit the direct sun.
+        tr=socket(nt,'BsdfTransparent',Color=(.96,.986,.99,1))
+        mx=socket(nt,'MixShader',Fac=.022)
         nt.links.new(tr.outputs[0],mx.inputs[1]);nt.links.new(p.outputs[0],mx.inputs[2])
         nt.links.new(mx.outputs[0],nt.nodes['Material Output'].inputs[0])
     for i,n in enumerate(nt.nodes):
@@ -371,25 +371,21 @@ def surfaces():
             back=-2.675+j*.6;front=min(back+.6,3.505)
             box('木紋地磚',(left+right)/2,-.003,(back+front)/2,right-left-.0014,.006,front-back-.0014,rand.choice(tiles),.00065,'木紋地磚')
     # Original frame aperture. The inner track is offset in depth to clear the sliding panel.
-    for i,x in enumerate([-.5775,.3375]):
+    for i,x in enumerate([-.5775,-.566]):
         z=-2.727+i*.032
         for side in [-1,1]:
             box('窗扇直料',x+side*.432,1.136,z,.038,2.065,.034,frame,.0015,'窗框')
             box('玻璃壓條',x+side*.411,1.136,z+.003,.007,2.015,.018,rubber,.001,'窗框')
         for y in [.123,2.144]:box('窗扇上下料',x,y,z,.85,.047,.034,frame,.002,'窗框')
-        box('落地窗玻璃',x,1.132,z,.818,1.985,.004,glass,0,'窗框')
+        if i==0:box('落地窗玻璃',x,1.132,z,.818,1.985,.004,glass,0,'窗框')
+        else:rand.random();rand.random()
     for z in [-2.715,-2.687,-2.66]:
         box('窗軌',-.12,.098,z,1.806,.009,.008,metal,.001,'窗框')
     box('把手鎖座',-.091,1.062,-2.656,.027,.172,.016,metal,.004,'窗框')
     tube('窗把手',[(-.09,y,-2.648+.045*sin(pi*(y-.992)/.14)**.55) for y in np.linspace(.992,1.132,40).clip(.992,1.131999)],.009,polish,'窗框')
     for y in [.992,1.132]:cylinder('鎖孔',-.09,y,-2.646,.004,.004,black,'窗框',axis='z')
-    # Exterior railing and milk glass visually echo the shallow service balcony in the photos.
-    panel=mat('陽台霧面夾膠','#bdd1d2',.37,.10,glow=1.2)
-    rail=mat('霧鋁欄杆','#768689',.35,.55)
-    box('陽台',-.1,-.062,-3.344,4.8,.13,1.3,gray,.007,'陽台')
-    box('霧玻璃',-.10,.556,-3.714,4.25,.756,.014,panel,0,'陽台')
-    for x in [-1.9,-.84,.22,1.28,2.34]:box('鋁立柱',x,.52,-3.707,.045,1.05,.047,rail,.002,'陽台')
-    for y in [.183,.939,1.034]:box('欄杆上軌',-.12,y,-3.693,4.6,.035,.068,rail,.002,'陽台')
+    # Both sliding leaves are stacked on the left. Keep downstream textile random offsets stable.
+    for _ in range(20):rand.random()
     for sign in [-1,1]:
         for t in [.115,.66]:
             sx=sign*2.101;z=-1.36 if sign>0 else -.95

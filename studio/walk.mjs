@@ -2,12 +2,26 @@
 const {sin,cos,abs,hypot,min,max,PI}=Math;
 const clamp=(x,a,b)=>min(b,max(a,x));
 const angle=x=>Math.atan2(sin(x),cos(x));
-const limits={minX:-2.095,maxX:2.095,minZ:-2.475,maxZ:3.477};
+const limits={minX:-2.095,maxX:2.095,minZ:-4.535,maxZ:3.477};
 export const headHeight=1.62;
+// Blend over one stride at the raised sliding track.
+export function floorHeight(x,z){
+  if(x< -1.35&&z>2.57)return .013;
+  if(z> -2.36)return 0;
+  const sill=clamp(1-abs(z+2.707)/.347,0,1);
+  return .099*sill*sill*(3-2*sill)-.027*clamp((-z-2.707)/.28,0,1)
+}
 export function navigation(blocks) {
   const height={'書桌':.81,'床':1.16,'椅子':.9,'打開的冰箱門':1.25,'冰箱':1.5,'茶幾':.51,'電視前三層木架':1.51,'衣帽架底座':1.81};
   const obstacles=blocks.map(b=>({...b,h:height[b.name]??(b.name?2.35:.79)}));
   obstacles.push(
+    // Open right sliding door, closed left leaves, curtain stacks and the service balcony.
+    {minX:-2.3,maxX:-.071,minZ:-2.831,maxZ:-2.561,h:2.65},
+    {minX:.749,maxX:2.3,minZ:-2.831,maxZ:-2.561,h:2.65},
+    {minX:-2.3,maxX:-1.733,minZ:-4.7,maxZ:-2.715,h:2.65},
+    {minX:1.598,maxX:2.3,minZ:-4.7,maxZ:-2.715,h:2.65},
+    {minX:-1.726,maxX:-1.096,minZ:-4.386,maxZ:-3.743,h:1.0},
+    {minX:-.180,maxX:1.38,minZ:-4.295,maxZ:-3.66,h:1.27},
     {minX:1.37,maxX:1.75,minZ:.96,maxZ:1.234,h:1.13},
     {minX:-2.13,maxX:-1.99,minZ:-1.47,maxZ:-.53,h:1.87},
     {minX:.1,maxX:.96,minZ:3.215,maxZ:3.48,h:.085},

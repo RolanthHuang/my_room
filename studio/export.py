@@ -30,7 +30,7 @@ def prep():
             o.modifiers.clear();o.data=me
         me=o.data
         span=max(o.dimensions)
-        if span>.10 and not o.name.startswith(("穗","圍巾織穗","袖口","鉛筆","層巒","鞋床")) and (len(me.polygons)<420 or o.name.startswith(('入口門','浴室門板','床墊','床基座','書桌','衣櫃','冰箱','茶幾桌面','椅背','椅腳','椅子座面','床頭','抽屜','電視'))):
+        if span>.10 and not o.get('repeat') and not o.name.startswith(("穗","圍巾織穗","袖口","鉛筆","層巒","鞋床")) and (len(me.polygons)<420 or o.name.startswith(('入口門','浴室門板','床墊','床基座','書桌','衣櫃','冰箱','茶幾桌面','椅背','椅腳','椅子座面','床頭','抽屜','電視'))):
             bm=bmesh.new();bm.from_mesh(me)
             # Keep the split normals at the hard edges of panels.
             limits=.037 if span>2.3 else (.034 if span>.5 else .047)
@@ -39,6 +39,8 @@ def prep():
             if o.name.startswith(('椅背','椅子座面','電視螢幕')):limits=.022
             if o.name=='地板':limits=.35
             if o.name.startswith(('柱面','下牆收邊','窗扇','窗軌','填縫','插座','擱板','導風','瓷磚填縫')):limits=.12
+            if o.get('outside')=='street':limits=1.56 if span>19 else (.46 if span>2.5 else .24)
+            if o.get('outside')=='balcony':limits=.054
             for it in range(9):
                 edges=[e for e in bm.edges if e.calc_length()>limits*1.25]
                 if not edges:break

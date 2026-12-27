@@ -9,7 +9,7 @@ export function roomOptics(renderer,scene,camera,bindings){
     const rt=new T.WebGLCubeRenderTarget(256,{
       type:hdr?T.HalfFloatType:T.UnsignedByteType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter
     });
-    const eye=new T.CubeCamera(.023,20,rt);
+    const eye=new T.CubeCamera(.023,115,rt);
     eye.position.set(...position);eye.update(renderer,scene);cubes.push(rt.texture)
   }
   bindings.roomBack.value=cubes[0];bindings.roomFront.value=cubes[1];bindings.reflectRoom.value=true;

@@ -12,8 +12,15 @@ W=bpy.data.worlds.new('午後天空');S.world=W;W.use_nodes=True
 bg=W.node_tree.nodes.get('Background')
 env=socket(W.node_tree,'TexEnvironment')
 env.image=bpy.data.images.load(str(ROOT/'studio/maps/city.exr'))
-W.node_tree.links.new(env.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=2.25
-light('窗外漫射',(-.24,1.48,-3.34),(0,.72,0),240,'#deedff',2.40,2.83)
+bg.inputs[1].default_value=2.25
+# Use the original environment for bounced light. No photographed skyline in views or mirrors.
+path=socket(W.node_tree,'LightPath')
+sky=socket(W.node_tree,'MixRGB',Fac=path.outputs['Is Diffuse Ray'])
+sky.inputs[1].default_value=(2.01,2.83,3.68,1)
+W.node_tree.links.new(env.outputs[0],sky.inputs[2])
+W.node_tree.links.new(sky.outputs[0],bg.inputs[0])
+exec((ROOT/'studio/exterior.py').read_text())
+light('窗外漫射',(-.24,1.48,-2.981),(0,.72,0),216,'#deedff',2.40,2.83).visible_glossy=False
 light('午後日光',(-3.1,3.29,-7),(.15,.0,-.29),10.5,'#ffe5c3',.046,0,'SUN')
 for x in [-1.1,1.1]:
     for z in [-1.90,.45,2.77]:
@@ -21,6 +28,9 @@ for x in [-1.1,1.1]:
 light('書燈',(1.596,.984,1.099),(1.475,.788,1.117),2.34,'#ffcd8b',.13,.13)
 # Presets: eye, focus, 35 mm focal length, f-stop, canvas ratio.
 views={
+ 'balcony':((.021,1.47,-1.643),(-.039,.807,-4.62),15.85,10,1.333),
+ 'outside':((-.399,1.635,-3.086),(-.361,1.585,-4.608),23.87,12,1.333),
+ 'street':((-.429,1.467,-4.298),(.486,-.054,-24.9),28.85,11,1.333),
  'window':((-1.36,1.47,1.35),(.647,.955,-1.198),20.8,8,1.56),
  'linen':((-1.48,1.46,-1.22),(1.22,.78,-.045),31,5.6,1.58),
  'mochi':((-.69,1.23,-1.157),(1.414,.494,-1.68),30,4,1.5),

@@ -42,7 +42,7 @@ for k,mat in enumerate(m):
     if mat['kind']=='tile':keep[(mi==k)&(y<-.0009)]=False
     if mat['name']=='淺灰填縫':keep[(mi==k)&(y<-.006)]=False
     if mat['kind'] in ('wall','ceramic') or mat['name']=='白色平光漆':
-        keep[(mi==k)&((y>2.655)|(abs(x)>2.131)|(z>3.52)|(z< -2.758))]=False
+        keep[(mi==k)&((y>2.655)|(abs(x)>2.131)|(z>3.52)|(z< -2.841))]=False
     if mat['name']=='陰面木料':keep[(mi==k)&(y<.012)]=False
 # Merge loop splits that share position, normal and local UV.
 groups=[];blocks=[];total=0;nf=0
@@ -51,8 +51,11 @@ def pack(a,delta=True):
     if delta:
         a=a.copy();a[1:]-=a[:-1]
     return np.ascontiguousarray(a).view(np.uint8).reshape(len(a),-1).T.tobytes()
-for k,mat in enumerate(m):
-    sel=(mi==k)&keep
+# Do not lower doorway precision if a distant vehicle uses the same paint.
+# Each shared material is split at the empty space beyond the balcony.
+regions=(keep&(z>=-5.0),keep&(z< -5.0))
+for k,mat,region in ((k,mat,r) for k,mat in enumerate(m) for r in regions):
+    sel=(mi==k)&region
     if not np.any(sel):continue
     loops=tris[sel].ravel()
     ids=idx[loops]
@@ -79,14 +82,17 @@ for k,mat in enumerate(m):
         # Joined mattress side UV patches should not cause bright seams along the contact edge.
         edge=(p[:,0]>.13)&(p[:,0]<2.05)&(p[:,2]<-.700)&(p[:,1]<.559)
         color[edge]=np.minimum(color[edge],np.array([.68,.553,.42])+.4*(1.7-p[edge,0,None]))
-    if mat['name']=='陽極鋁框':
+    if mat['name']=='陽極鋁框' and region is regions[0]:
         color=np.clip(color,.043,1.4)
     if mat['name']=='雲灰釉面磚':color=np.minimum(color,1.9)
     rgbe=np.rint(np.log2(1+color*8)*38).clip(0,255).astype('u1')
-    packedPos=np.rint(xyz[first]*8000).clip(-32767,32767).astype('<i2')
-    assert np.max(np.abs(packedPos.astype('f')/8000-xyz[first]))<.000064
+    # Give distant buildings their own scale. Preserve sub-mm precision inside.
+    precision=min(8000,int(32766/max(.01,np.max(np.abs(p)))))
+    assert precision>=370
+    packedPos=np.rint(p*precision).astype('<i2')
+    assert np.max(np.abs(packedPos.astype('f')/precision-p))<.51/precision
     blocks.extend([pack(packedPos),pack(normal[first]),pack(tex[first]),pack(rgbe),pack(rev)])
-    groups.append(dict(**mat,n=len(first),count=len(loops)))
+    groups.append(dict(**mat,precision=precision,n=len(first),count=len(loops)))
     total+=len(first);nf+=len(loops)//3
 data=b''.join(blocks)
 (C/'scene.gz').write_bytes(gzip.compress(data,compresslevel=7,mtime=0))
