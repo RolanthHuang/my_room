@@ -21,7 +21,12 @@ for(const {n,count} of groups){
 assert.equal(ptr,bytecode.length);
 for(const k of Object.keys(shots)){
   let f='cache/'+k+'-2560.png';
-  if(process.argv.includes('--draft')&&!fs.existsSync(f))f='cache/'+k+'-1100.png';
+  if(process.argv.includes('--draft')&&!fs.existsSync(f))f='cache/'+k+'-880.png';
+  if(!process.argv.includes('--draft')){
+    const image=fs.readFileSync(f);
+    assert.equal(image.readUInt32BE(16),2560,k);
+    assert(Math.abs(2560/image.readUInt32BE(20)-shots[k][4])<.001,k)
+  }
   execFileSync('ffmpeg',['-loglevel','error','-i',f,'-pix_fmt','yuvj444p','-q:v','2','-y','cache/'+k+'.jpg']);
   still[k]=url('cache/'+k+'.jpg');
 }

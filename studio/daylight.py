@@ -269,6 +269,8 @@ def original():
         if '單一冰箱' in par:
             group='冰箱';m=white if '內' in n or '置物' in n else (black if '把手' in n else refrig)
         if n=='電視螢幕':m=tv
+        for grouping in ['衣櫥','門旁木製衣帽架','入口門組','浴室門組']:
+            if grouping in par:group=grouping
         if n in ('窗鋁框左','窗鋁框右','窗中柱','窗橫框','窗下門檻'):m=frame;group='窗框'
         if n=='椅子座面':m=sheet
         if m in (oak,oakdark,shelf,walleg,sheet):
@@ -415,5 +417,6 @@ diffuser=mat('柔光板','#fff0de',.26,glow=2.5)
 surfaces()
 exec((ROOT/'studio/textiles.py').read_text())
 exec((ROOT/'studio/details.py').read_text())
+exec((ROOT/'studio/interior.py').read_text())
 exec((ROOT/'studio/audit.py').read_text())
 exec((ROOT/'studio/shoot.py').read_text())

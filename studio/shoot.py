@@ -17,7 +17,8 @@ light('窗外漫射',(-.24,1.48,-3.34),(0,.72,0),240,'#deedff',2.40,2.83)
 light('午後日光',(-3.1,3.29,-7),(.15,.0,-.29),10.5,'#ffe5c3',.046,0,'SUN')
 for x in [-1.1,1.1]:
     for z in [-1.90,.45,2.77]:
-        light('室內漫反射',(x,2.615,z),(x,0,z),2.5,'#fff0e3',.16,.16)
+        light('室內漫反射',(x,2.615,z),(x,0,z),(8.25 if z>2 else 2.5),'#fff0e3',.16,.16)
+light('書燈',(1.596,.984,1.099),(1.475,.788,1.117),2.34,'#ffcd8b',.13,.13)
 # Presets: eye, focus, 35 mm focal length, f-stop, canvas ratio.
 views={
  'window':((-1.36,1.47,1.35),(.647,.955,-1.198),20.8,8,1.56),
@@ -25,6 +26,12 @@ views={
  'mochi':((-.69,1.23,-1.157),(1.414,.494,-1.68),30,4,1.5),
  'corner':((.49,1.08,-.99),(-1.61,.49,.315),33,4,1.5),
  'detail':((.325,.88,-1.529),(1.37,.586,-1.034),56,3.6,1.50),
+ 'entry':((.281,1.446,1.137),(-1.615,1.089,2.714),21,7,1.56),
+ 'desk':((-.51,1.367,2.392),(1.41,.92,1.243),29,5,1.56),
+ 'reverse':((-.28,1.53,-2.236),(-.024,.973,2.16),19.8,9,1.58),
+ 'storage':((-1.64,1.56,2.788),(1.448,1.133,1.82),24,7,1.56),
+ 'media':((-.10,1.39,-.14),(-1.854,.985,-1.223),23,5,1.5),
+ 'threshold':((-.928,1.451,.722),(.016,1.085,3.416),23,7,1.56),
  'all':((-.37,1.58,2.76),(.04,.90,-1.19),19,9,1.58)
 }
 def camera(key):
@@ -34,12 +41,12 @@ def camera(key):
     ca.dof.use_dof=True;ca.dof.focus_distance=(Vector(coords(*focus))-o.location).length;ca.dof.aperture_fstop=stop;ca.dof.aperture_blades=8
     return o
 cameras={key:camera(key) for key in views}
-S.camera=cameras['window']
+S.camera=cameras['all']
 (cache/'shots.json').write_text(json.dumps(views))
 if args.save:
     bpy.ops.file.pack_all()
-    S.render.resolution_x=2560;S.render.resolution_y=1641
-    bpy.ops.wm.save_as_mainfile(filepath=str(cache/'Room-Daylight.blend'),compress=True)
+    S.render.resolution_x=2560;S.render.resolution_y=1620
+    bpy.ops.wm.save_as_mainfile(filepath=str(cache/'Room-Tour.blend'),compress=True)
 for key in args.views.split(','):
     if key=='none':continue
     S.camera=cameras[key]

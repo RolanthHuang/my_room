@@ -30,11 +30,11 @@ def prep():
             o.modifiers.clear();o.data=me
         me=o.data
         span=max(o.dimensions)
-        if span>.10 and (len(me.polygons)<420 or o.name.startswith(('床墊','床基座','書桌','衣櫃','冰箱','茶幾桌面','椅背','椅腳','椅子座面','床頭','抽屜','電視'))):
+        if span>.10 and not o.name.startswith(("穗","圍巾織穗","袖口","鉛筆","層巒","鞋床")) and (len(me.polygons)<420 or o.name.startswith(('入口門','浴室門板','床墊','床基座','書桌','衣櫃','冰箱','茶幾桌面','椅背','椅腳','椅子座面','床頭','抽屜','電視'))):
             bm=bmesh.new();bm.from_mesh(me)
             # Keep the split normals at the hard edges of panels.
-            limits=.055 if span>2.3 else (.034 if span>.5 else .047)
-            if o.name.startswith('木紋地磚'):limits=.027
+            limits=.037 if span>2.3 else (.034 if span>.5 else .047)
+            if o.name.startswith('木紋地磚'):limits=.020
             if o.name.startswith(('茶幾桌面','床基座','床墊')):limits=.025
             if o.name.startswith(('椅背','椅子座面','電視螢幕')):limits=.022
             if o.name=='地板':limits=.35

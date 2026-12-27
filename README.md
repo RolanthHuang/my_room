@@ -1,8 +1,8 @@
 # 我的房間 · 家具試擺
 
-**[原版家具試擺](https://rolanthhuang.github.io/my_room/)　·　[午後窗光擬真樣板](https://rolanthhuang.github.io/my_room/daylight/)**
+**[全室漫遊 · 第三人稱](https://rolanthhuang.github.io/my_room/daylight/#third)　·　[第一人稱](https://rolanthhuang.github.io/my_room/daylight/#first)　·　[12 張高畫質圖](https://rolanthhuang.github.io/my_room/daylight/)　·　[原版家具試擺](https://rolanthhuang.github.io/my_room/)**
 
-[午後窗光](studio/README.md) 可在六張高畫質渲染圖和第一人稱 3D 漫遊間切換，沿用下列床與兩張沙發的既有尺寸和擺位。原版繼續提供布色與家具試擺功能。
+[午後窗光](studio/README.md) 保留已確認的家具比例與位置。按 V 可原地切換人稱，用 WASD 或方向鍵走動，拖曳環視。從第 7 個鏡位可以看到玄關、書桌與衣櫃。原版繼續提供布色與家具試擺功能。
 
 同時擺放兩款依規格 DM 重建的 MOCHI 沙發，搭配照片重建的胡桃木圓邊桌。原房東沙發、長方形茶幾、裝水手推車、電視前玻璃桌與白色除濕機已移除。
 
