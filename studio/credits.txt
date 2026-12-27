@@ -1,0 +1,6 @@
+Room Daylight. Geometry from RolanthHuang/my_room abae830 and the original Wooden_3_tier_shelf.
+All original room photographs remain private. The sofa weave and table texture use the project's existing samples.
+CC0 materials and lighting
+Oak Veneer 03 — Jenelle van Heerden, https://polyhaven.com/a/oak_veneer_03
+Rough Linen — Rico Cilliers and colormass, https://polyhaven.com/a/rough_linen
+City — Greg Zaal, Blender Studio Lights, https://polyhaven.com/a/portland_landing_pad

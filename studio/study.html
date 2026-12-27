@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4,viewport-fit=cover">
+<title>午後窗光 ｜ 房間影像研究</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#f5f3ed;color:#322f29;font-family:"Helvetica Neue","PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;--edge:clamp(14px,2.6vw,44px)}
+header,footer,.line,.modes,.control{display:flex;align-items:center}header{padding:0 var(--edge);height:76px;justify-content:space-between}h1{margin:0;font-size:18px;letter-spacing:.12em;font-weight:600}.line{gap:18px}.mark{width:30px;height:30px}.en,.counter{color:#827e72;font-size:10px;letter-spacing:.21em;line-height:1.5;font-weight:500}.en{border-left:1px solid #c8c4b9;padding-left:18px}.counter{font-variant-numeric:tabular-nums;letter-spacing:.13em}
+button,a{font:inherit;font-size:13px;color:inherit;-webkit-tap-highlight-color:transparent}button{border:none;background:none;cursor:pointer;padding:0}button:focus-visible,a:focus-visible{outline:3px solid #c09f63;outline-offset:3px}
+.modes{border:1px solid #d8d4ca;border-radius:50px;gap:1px;padding:3px;background:#ebe9e1}
+.modes button{font-weight:500;padding:9px 17px;letter-spacing:.04em;display:flex;align-items:center;gap:7px;border-radius:25px}
+svg{display:block;stroke:currentcolor;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.modes button[aria-pressed=true]{background:#303a30;color:#fffdf9}
+[hidden]{display:none!important}main{min-height:0;position:relative;margin:0 var(--edge);isolation:isolate;overflow:hidden;background:#252520;border-radius:6px}
+#frame,#view{position:absolute;inset:0;height:100%;width:100%;overflow:hidden;touch-action:none}#frame{display:flex;align-items:center;justify-content:center;background:#e9e6de}
+#photo{user-select:none;-webkit-user-drag:none;display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in;touch-action:none}
+#photo.close{cursor:grab}canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active,#photo.close:active{cursor:grabbing}
+.control{gap:8px;position:absolute;top:15px;right:15px;z-index:4}.circle{display:grid;place-items:center;width:37px;height:37px;background:rgba(33,33,28,.57);color:white;border:1px solid #ffffff38;backdrop-filter:blur(14px);border-radius:50%;text-decoration:none}.circle:hover{background:#2a3028}
+footer{gap:24px;justify-content:space-between;padding:19px var(--edge) 24px}#current{min-width:145px}#name{font-family:"Songti TC","Noto Serif TC",serif;font-weight:600;font-size:21px;margin:4px 0 0;letter-spacing:.08em}
+#film{display:flex;gap:clamp(7px,1vw,16px);justify-content:center}
+#film button{height:clamp(48px,5vw,75px);aspect-ratio:1.52;position:relative;border-radius:3px}
+#film button img{width:100%;height:100%;object-fit:cover;border-radius:3px;opacity:.65;transition:opacity .22s}
+#film button:hover img,#film button[aria-pressed=true] img{opacity:1}#film button[aria-pressed=true]:before{content:"";position:absolute;inset:-4px;border-radius:5px;border:1.5px solid #464d3b}
+.arrows{display:flex;gap:10px;align-items:center;justify-content:flex-end;min-width:145px}
+.arrows .circle{background:transparent;color:#3d4037;border-color:#c9c8bb;width:42px;height:42px}
+.arrows .circle:hover{background:#e6e4dc}
+#hint,#status{position:absolute;left:50%;transform:translateX(-50%);background:#1e201cd4;color:#fff;padding:10px 17px;z-index:2;line-height:1.5;letter-spacing:.05em;font-size:12px;max-width:96%;width:max-content;border-radius:5px;pointer-events:none;text-align:center}
+#hint{bottom:17px}#status{top:45%}#pad{position:absolute;bottom:18px;right:16px;z-index:5;display:grid;grid-template-columns:repeat(3,38px);gap:5px;touch-action:none;user-select:none}
+#pad button{touch-action:none;font-size:17px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+#pad button.pressed{background:#fff;color:#333}
+body.immersive{grid-template-rows:0 1fr 0}body.immersive main{margin:0;border-radius:0}body.immersive header,body.immersive footer{visibility:hidden}body.immersive #frame{background:#171814}
+@media(min-width:1000px) and (min-aspect-ratio:17/10){header{height:65px}footer{padding-block:12px 16px}#film button{height:50px}}
+@media(max-width:965px){#current,.arrows{min-width:110px}#film button{height:clamp(38px,5.1vw,52px)}.en{display:none}.line{gap:10px}footer{gap:12px}}
+@media(max-width:750px){header{height:62px}.mark{width:24px}h1{font-size:16px}.modes button{padding:7px 11px;font-size:12px}.modes svg{display:none}
+footer{display:grid;grid-template-columns:1fr auto;gap:14px;padding:13px var(--edge) max(16px,env(safe-area-inset-bottom))}#film{grid-row:2;grid-column:span 2;justify-content:space-between;gap:9px}#film button{min-width:0;height:auto;flex:1}#name{font-size:18px;margin-top:2px}.arrows .circle,.control .circle{width:34px;height:34px}.control{top:10px;right:10px}#hint{left:13px;bottom:13px;transform:none;max-width:calc(100% - 161px);padding:7px 10px;font-size:11px;text-align:left}
+#photo{object-fit:cover}#photo.fit{object-fit:contain}#frame{background:#242521}#current{display:flex;gap:14px;align-items:center;flex-direction:row-reverse;justify-content:flex-end}.counter{font-size:10px}}
+@media(max-height:515px){header{height:46px}footer{padding-block:9px}#film button{height:37px;max-width:65px}#current{display:flex;gap:10px;align-items:center}#name{font-size:15px;margin:0}.mark,.en,.counter{display:none}footer{display:flex}#film{flex:1;justify-content:center}.arrows{min-width:75px}.arrows .circle{width:30px;height:30px}}
+@media(max-width:390px){h1{font-size:14px}.modes button{font-size:11px;padding:6px 9px}.arrows{min-width:72px}.mark{width:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(hover:hover) and (pointer:fine){#pad{opacity:.56;transition:opacity .2s}#pad:is(:hover,:focus-within){opacity:1}}
+@media(max-width:750px) and (orientation:portrait){
+  body:not(.immersive):has(#stills[aria-pressed=true]){grid-template-rows:auto auto auto;align-content:center}
+  body:not(.immersive):has(#stills[aria-pressed=true]) main{aspect-ratio:1.50;width:calc(100% - 2*var(--edge))}
+}
+@media(min-width:751px){.arrows{padding-right:6px}}
+body.immersive #hint,body.immersive #pad{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="line"><svg class="mark" viewBox="0 0 32 32"><path d="M4 25V5h20v20zM14 5v20m10-10H4M4 25l9 4h16l-5-4M14 25l7 4"/></svg><h1>午後窗光</h1><div class="en">ROOM STUDY<br>DAYLIGHT 01</div></div>
+<div class="modes"><button id="stills" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="m3 18 5-5 3.5 3.5 5-6 4.5 5"/></svg>高畫質</button><button id="live" aria-pressed="false"><svg width="17" height="17" viewBox="0 0 24 24"><path d="m2.8 7 9.2-5 9.2 5v10L12 22l-9.2-5zm0 0L12 12l9.2-5M12 12v10"/></svg>3D 漫遊</button></div>
+</header>
+<main id="stage">
+<div id="frame"><img id="photo" draggable="false" alt="午後窗景"></div><canvas id="view" hidden></canvas>
+<div class="control">
+<button class="circle" id="reset" aria-label="還原取景" title="還原取景" hidden><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+<button class="circle" id="zoom" aria-label="放大細節" title="放大細節"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></button>
+<button class="circle" id="expand" aria-label="隱藏介面" title="隱藏介面 · Esc 返回"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+</div>
+<div id="status" role="status" hidden></div><div id="hint" hidden>拖曳轉頭 · WASD 或方向鍵移動 · 滾輪變焦</div>
+<div id="pad" hidden><button class="circle" data-go="w" aria-label="前進">↑</button><button class="circle" data-go="a" aria-label="向左">←</button><button class="circle" data-go="s" aria-label="後退">↓</button><button class="circle" data-go="d" aria-label="向右">→</button></div>
+</main>
+<footer>
+<div id="current" aria-live="polite"><div class="counter" id="counter"></div><div id="name"></div></div>
+<nav id="film" aria-label="鏡位"></nav><div class="arrows">
+<button class="circle" id="prev" aria-label="上一個鏡位"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></svg></button><button class="circle" id="next" aria-label="下一個鏡位"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+</footer>
+<output id="diagnostic" hidden></output>
+<script>/*DATA*/</script><script>/*APP*/</script>
+</body></html>
